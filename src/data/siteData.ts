@@ -28,30 +28,57 @@ export const siteData = {
   projects: [
     {
       id: "01",
-      title: "JARVIS",
-      category: "Personal AI Assistant",
-      description: "A voice-controlled AI assistant designed to think, plan and execute everyday tasks through a persistent local system.",
-      tech: "PYTHON / GROQ / SQLITE / SPEECH RECOGNITION / PYTTSX3",
-      image: "/projects/jarvis.png",
-      link: "#"
+      title: "Silly Point",
+      category: "Cricket Turf, Bikaner",
+      description: "Website for a 24/7 box cricket turf in Bikaner with pickleball, a pool and a café: night games, reviews, directions and slot booking on WhatsApp.",
+      tech: "HTML / CSS / GSAP / SCROLLTRIGGER",
+      image: "/projects/silly_point.png",
+      link: "https://silly-point-turf.vercel.app"
     },
     {
       id: "02",
-      title: "AI Karmayogi",
-      category: "Sovereign AI Training Platform",
-      description: "An AI-powered competency and learning platform prototype designed around personalized diagnostics and adaptive learning.",
-      tech: "FASTAPI / POSTGRESQL / PGVECTOR / OLLAMA / RAG",
-      image: "/projects/ai_karmayogi.png",
-      link: "https://ai-karmayogi-sih2026.vercel.app/"
+      title: "Noir & Co.",
+      category: "Hair & Beauty Salon",
+      description: "Concept site for a hair, skin and bridal salon: services and prices, the studio, stylists, recent work and chair booking.",
+      tech: "HTML / CSS / GSAP / LENIS",
+      image: "/projects/noir_co.png",
+      link: "https://noir-co-salon-demo.vercel.app"
     },
     {
       id: "03",
-      title: "Dual Doodle",
-      category: "Real-Time Collaborative Drawing",
-      description: "A multiplayer drawing environment built around low-latency synchronization and shared canvas interaction.",
-      tech: "REACT / SOCKET.IO / WEBSOCKETS / CANVAS API",
-      image: "/projects/dual_doodle.png",
-      link: "https://dual-doodle.vercel.app/"
+      title: "Dantika Dental",
+      category: "Dental Clinic",
+      description: "Concept site for a dental clinic in Jaipur: treatments with starting prices, a first-visit guide, the doctor's profile and WhatsApp booking.",
+      tech: "HTML / CSS / JAVASCRIPT",
+      image: "/projects/dantika.png",
+      link: "https://dantika-dental-demo.vercel.app"
+    },
+    {
+      id: "04",
+      title: "CaliClub Jaipur",
+      category: "Calisthenics Coaching",
+      description: "Concept site for calisthenics coaching in Vaishali Nagar: pull-ups to handstands one skill at a time, fees, timetable and a free demo class.",
+      tech: "HTML / CSS / JAVASCRIPT",
+      image: "/projects/caliclub.png",
+      link: "https://caliclub-jaipur-concept.vercel.app"
+    },
+    {
+      id: "05",
+      title: "Tavola",
+      category: "Italian Trattoria",
+      description: "A fictional Bolognese trattoria where the menu is a round table seen from above. Drag or flick the table to choose a plate.",
+      tech: "NEXT.JS / REACT / TAILWIND CSS",
+      image: "/projects/tavola.png",
+      link: "https://tavola-demo-five.vercel.app"
+    },
+    {
+      id: "06",
+      title: "Piante",
+      category: "Kitchen & Bar, Jaipur",
+      description: "Sample design for a kitchen and bar in Raja Park, Jaipur. Turn the table to browse the menu, then book a table on WhatsApp.",
+      tech: "HTML / CSS / JAVASCRIPT",
+      image: "/projects/piante.png",
+      link: "https://piante-demo.vercel.app"
     }
   ],
   process: [

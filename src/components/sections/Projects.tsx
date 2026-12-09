@@ -47,7 +47,8 @@ export default function Projects() {
   const getSlot = (index: number, active: number) => {
     if (index === active) return 'center';
     if (index === (active + 1) % totalProjects) return 'right';
-    return 'left';
+    if (index === (active - 1 + totalProjects) % totalProjects) return 'left';
+    return 'hidden';
   };
 
   // Side sheets fall out of focus: blur reads as depth, not just distance.
@@ -56,18 +57,14 @@ export default function Projects() {
     // filter: none once settled, so the active card's backdrop-filter can see behind it
     center: { x: "0%", scale: 1, zIndex: 10, opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } },
     right: { x: "85%", scale: 0.88, zIndex: 1, opacity: 0.4, filter: "blur(3px)" },
+    // the rest wait behind the active card
+    hidden: { x: "0%", scale: 0.8, zIndex: 0, opacity: 0, filter: "blur(3px)" },
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); handlePrev(); }
     if (e.key === "ArrowRight") { e.preventDefault(); handleNext(); }
   };
-
-  const projectCategories = [
-    "01 / CONVERSATIONAL INTELLIGENCE",
-    "02 / GOV-TECH & EDUCATION",
-    "03 / MULTIPLAYER COLLABORATION",
-  ];
 
   return (
     <section id="projects" ref={sectionRef} className="relative w-full bg-[#FAFAFA] text-[#09090B] py-16 md:py-20 lg:py-24 overflow-hidden">
@@ -174,7 +171,7 @@ export default function Projects() {
               {/* Harsha-style Metadata Header */}
               <div className={`flex justify-between items-center mb-3 transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-0'}`}>
                 <span className="text-[10px] md:text-xs font-mono tracking-widest uppercase text-gray-500 font-medium">
-                  {projectCategories[index] || `0${index + 1} / DIGITAL PRODUCT`}
+                  {project.id} / {project.category}
                 </span>
                 <span className="text-[9px] uppercase tracking-[0.25em] font-mono text-gray-400">
                   Case Study
@@ -207,8 +204,8 @@ export default function Projects() {
                   <Image
                     src={project.image}
                     alt={project.title}
-                    width={1024}
-                    height={592}
+                    width={1280}
+                    height={720}
                     className="w-auto h-auto max-w-full max-h-full rounded-lg md:rounded-xl ring-1 ring-[#09090B]/[0.06] shadow-[0_18px_40px_-24px_rgba(9,9,11,0.35)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
                     sizes="(max-width: 1024px) 100vw, 75vw"
                     quality={100}
