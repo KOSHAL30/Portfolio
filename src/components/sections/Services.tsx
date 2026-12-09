@@ -1,89 +1,72 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useRef } from "react";
+import RevealText from "@/components/ui/RevealText";
 import { siteData } from "@/data/siteData";
-import RevealText, { EASE_OUT_EXPO } from "@/components/ui/RevealText";
 
-export default function Services() {
-  const itemVariants = {
-    hidden: { opacity: 0, y: 14 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT_EXPO } }
-  };
+const priceOf = (label: string) => label.replace(/^starting from\s*/i, "");
+const SHADES = ["#ffffff", "#ebebe6", "#dededa"];
+
+// Cards pin one over another; each settles back and shrinks a touch as the next arrives.
+function StackCard({ index, total, progress }: { index: number; total: number; progress: MotionValue<number> }) {
+  const service = siteData.services[index];
+  const targetScale = 1 - (total - index - 1) * 0.05;
+  const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
+  const tilt = useTransform(progress, [index / total, 1], [0, index === total - 1 ? 0 : -2]);
 
   return (
-    <section id="services" className="py-16 md:py-20 lg:py-24 px-6 md:px-12 lg:px-16 bg-[#FAFAFA] text-[#09090B] overflow-hidden max-w-[1600px] mx-auto">
-      
-      {/* Header */}
-      <div className="mb-12 md:mb-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-0 border-b border-[#09090B]/10 pb-6 md:pb-8">
-        <div>
-          <span className="text-[10px] md:text-xs uppercase tracking-widest text-gray-500 font-mono mb-4 block">
-            [ Core Capabilities ]
-          </span>
-          <h2 className="font-editorial text-[clamp(3rem,10vw,4.5rem)] md:text-6xl lg:text-7xl tracking-tight uppercase leading-none">
-            <RevealText lines={["Capabilities"]} />
-          </h2>
+    <div className="sticky" style={{ top: `calc(6.5rem + ${index * 1.6}rem)` }}>
+      <motion.article
+        style={{ scale, rotateX: tilt, backgroundColor: SHADES[index % SHADES.length], transformOrigin: "top center" }}
+        className="mb-[16vh] grid grid-cols-1 gap-8 rounded-[28px] border border-ink/[0.07] p-7 shadow-[0_-20px_60px_-40px_rgba(17,17,17,0.35)] md:grid-cols-12 md:gap-10 md:p-14"
+      >
+        <div className="md:col-span-6">
+          <span className="font-mono text-sm tabular-nums text-ink-3">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+          <h3 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.5rem)]">{service.title}</h3>
+          <p className="mt-6 max-w-[40ch] text-[17px] leading-relaxed text-ink-2">{service.description}</p>
         </div>
+        <div className="flex flex-col justify-between gap-10 md:col-span-5 md:col-start-8">
+          <ul className="flex flex-col divide-y divide-ink/10 border-y border-ink/10">
+            {service.features.map((f) => (
+              <li key={f} className="flex items-center justify-between py-3 text-[15px] text-ink-2">
+                {f}
+                <svg aria-hidden className="h-4 w-4 text-ink/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <span className="block text-sm text-ink-3">Starting from</span>
+            <span className="display mt-1 block text-[clamp(2.2rem,3.6vw,3.25rem)] tabular-nums">{priceOf(service.price)}</span>
+          </p>
+        </div>
+      </motion.article>
+    </div>
+  );
+}
 
-        <span className="text-[10px] md:text-xs uppercase tracking-widest text-gray-400 font-mono">
-          Architecture &bull; Implementation &bull; Scale
-        </span>
+export default function Services() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const total = siteData.services.length;
+
+  return (
+    <section id="services" className="bg-paper">
+      <div className="mx-auto max-w-[1440px] px-5 pt-24 md:px-10 md:pt-36">
+        <div className="mb-12 grid grid-cols-1 gap-6 md:mb-16 md:grid-cols-12 md:items-end">
+          <h2 className="display text-[clamp(2.4rem,5vw,4.5rem)] md:col-span-7">
+            <RevealText lines={["What I build"]} />
+          </h2>
+          <p className="max-w-[40ch] text-lg leading-relaxed text-ink-2 md:col-span-5 md:justify-self-end">
+            Three ways to work together, from a single landing page to a full custom build.
+          </p>
+        </div>
+        <div ref={ref} className="relative pb-[6vh]" style={{ perspective: "1400px" }}>
+          {siteData.services.map((s, i) => (
+            <StackCard key={s.title} index={i} total={total} progress={scrollYProgress} />
+          ))}
+        </div>
       </div>
-
-      {/* Services List with Minimal Zoom Effect */}
-      <div className="flex flex-col border-t border-[#09090B]/10">
-        {siteData.services.map((service, index) => (
-          <motion.div 
-            key={index}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={{
-              visible: { transition: { staggerChildren: 0.05 } }
-            }}
-            className="group relative border-b border-[#09090B]/10 py-10 md:py-12 flex flex-col md:flex-row justify-between items-start gap-8 md:gap-16 hover:bg-[#09090B]/[0.02] transition-colors duration-500 px-6 -mx-6"
-          >
-            <span aria-hidden className="row-rule" />
-            
-            {/* Left: Number, Title & Pricing Badge */}
-            <div className="w-full md:w-1/3 flex flex-col gap-3">
-              <span className="text-xs font-mono tracking-widest text-gray-400">
-                0{index + 1}
-              </span>
-              <motion.h3 variants={itemVariants} className="text-2xl md:text-3xl font-sans font-medium uppercase tracking-wide group-hover:translate-x-2 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                {service.title}
-              </motion.h3>
-              <motion.span variants={itemVariants} className="text-[10px] font-mono tracking-widest text-gray-500 uppercase">
-                {service.price}
-              </motion.span>
-            </div>
-
-            {/* Middle: Description */}
-            <div className="w-full md:w-1/3">
-              <motion.p variants={itemVariants} className="text-gray-600 leading-relaxed text-sm md:text-base font-light">
-                {service.description}
-              </motion.p>
-            </div>
-
-            {/* Right: Deliverables as Sleek Pills (Referencing Harsha) */}
-            <div className="w-full md:w-1/3">
-              <ul className="flex flex-wrap md:flex-col gap-2.5">
-                {service.features.map((feature, fIndex) => (
-                  <motion.li 
-                    variants={itemVariants}
-                    key={fIndex} 
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#09090B]/5 shadow-sm text-xs text-gray-600 font-mono tracking-wide hover-zoom-subtle"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-[#09090B]"></span>
-                    {feature}
-                  </motion.li>
-                ))}
-              </ul>
-            </div>
-
-          </motion.div>
-        ))}
-      </div>
-      
     </section>
   );
 }

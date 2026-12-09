@@ -1,139 +1,122 @@
 @import "tailwindcss";
 
+/* Daylight screening room: neutral paper and ink type. The only colour
+   comes from the work: each project carries a tint and a deep shade sampled
+   from its own site, and the room takes on the tint of what is on screen. */
+:root {
+  --paper: #f2f2ef;
+  --paper-2: #e9e9e5;
+  --surface: #ffffff;
+  --ink: #111111;
+  --ink-2: #4a4a48;
+  --ink-3: #5c5c59;
+  --line: rgba(17, 17, 17, 0.12);
+  --ease-film: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
-  --font-editorial: var(--font-bodoni), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+}
+
+html {
+  background: var(--paper);
 }
 
 body {
-  background-color: #FAFAFA;
-  color: #09090B;
+  background-color: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  font-feature-settings: "ss01", "cv11";
 }
 
-@utility bg-atmospheric {
-  background-color: #FAFAFA;
-  background-image: 
-    radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), #ffffff 0%, transparent 60%),
-    radial-gradient(circle at 50% 50%, transparent 40%, #E8ECF0 100%);
+/* Display type: tight, large, balanced. */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+  text-wrap: balance;
 }
 
-/* Subtle Film Grain Overlay */
-.grain-overlay {
-  background-image: radial-gradient(#09090B 0.5px, transparent 0.5px);
-  background-size: 24px 24px;
-  opacity: 0.035;
+/* Film grain: one fixed layer of static noise over everything. */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   pointer-events: none;
-}
-
-/* Hover utilities — lift/shadow only; text never scales (it blurs and reflows). */
-.hover-zoom-card {
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-}
-.hover-zoom-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -18px rgba(9, 9, 11, 0.18);
-}
-
-.hover-zoom-subtle {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-}
-.hover-zoom-subtle:hover {
-  transform: translateY(-1px);
-}
-
-.hover-zoom-img {
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.group:hover .hover-zoom-img {
-  transform: scale(1.04);
-}
-
-/* Editorial row rule: a hairline draws across the row on hover/focus. */
-.row-rule {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: #09090B;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-.group:hover > .row-rule,
-.group:focus-within > .row-rule {
-  transform: scaleX(1);
-  transform-origin: left;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Underline that draws in, for inline text links. */
 .link-draw {
   background-image: linear-gradient(currentColor, currentColor);
-  background-size: 100% 1px;
+  background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
-  transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-size 0.5s var(--ease-film);
   padding-bottom: 2px;
 }
-.link-draw:hover {
-  background-size: 0% 1px;
-  background-position: 100% 100%;
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
 }
 
 /* Browser surfaces carry the palette too. */
 :focus-visible {
-  outline: 1.5px solid #09090B;
+  outline: 1.5px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
-input, textarea {
-  caret-color: #09090B;
+input,
+textarea {
+  caret-color: var(--ink);
 }
 ::selection {
-  background: #09090B;
-  color: #FAFAFA;
+  background: var(--ink);
+  color: var(--paper);
 }
-
-@keyframes scroll-cue {
-  0% { transform: scaleY(0); transform-origin: top; }
-  45% { transform: scaleY(1); transform-origin: top; }
-  55% { transform: scaleY(1); transform-origin: bottom; }
-  100% { transform: scaleY(0); transform-origin: bottom; }
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
 }
-.scroll-cue {
-  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 17, 0.3);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hover-zoom-card:hover,
-  .hover-zoom-subtle:hover,
-  .group:hover .hover-zoom-img {
-    transform: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
-  .scroll-cue {
-    animation: none;
-  }
-  .row-rule {
-    transition-duration: 0.01ms;
-  }
-}
-
-/* Hide scrollbar for an editorial feel */
-::-webkit-scrollbar {
-  display: none;
-}
-html {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 /* Lenis recommended css */
-html.lenis, html.lenis body {
+html.lenis,
+html.lenis body {
   height: auto;
 }
 .lenis.lenis-smooth {
@@ -149,6 +132,18 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-@utility preserve-3d { 
-  transform-style: preserve-3d; 
+/* The custom cursor replaces the system one on fine pointers; text fields keep the caret. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea {
+  cursor: text !important;
+}
+.cursor-dot {
+  display: none;
+}
+html.has-cursor .cursor-dot {
+  display: block;
 }

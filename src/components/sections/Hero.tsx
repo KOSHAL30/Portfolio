@@ -1,173 +1,87 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import dynamic from "next/dynamic";
 import { useRef } from "react";
-import RevealText from "@/components/ui/RevealText";
+import SplitReveal from "@/components/ui/SplitReveal";
+import { siteData } from "@/data/siteData";
 import { INTRO_DELAY } from "@/lib/intro";
 
+const Ring3D = dynamic(() => import("@/components/three/Ring3D"), { ssr: false });
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export default function Hero() {
-  const containerRef = useRef<HTMLElement>(null);
+  const { hero } = siteData;
+  const ref = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  // The hero is pinned for a long scroll: the camera glides into the ring of screens.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const textY = useTransform(scrollYProgress, [0, 0.35], ["0%", "-30%"]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+  const canvasOpacity = useTransform(scrollYProgress, [0.6, 0.72], [1, 0.16]);
+  const lineOpacity = useTransform(scrollYProgress, [0.64, 0.74], [0, 1]);
+  const lineY = useTransform(scrollYProgress, [0.64, 0.8], ["30px", "0px"]);
 
-  // The name drifts up and recedes slightly as the hero scrolls away.
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end start"] });
-  const nameY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
-  const nameOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.25]);
-
-  // Staggered text variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.08,
-        delayChildren: INTRO_DELAY + 0.35
-      }
-    }
-  };
-
-  const itemVariants: { hidden: { opacity: number; y: number; scale: number }; visible: { opacity: number; y: number; scale: number; transition: { duration: number; ease: [number, number, number, number] } } } = {
-    hidden: { opacity: 0, y: 18, scale: 1 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.7,
-        ease: [0.16, 1, 0.3, 1]
-      }
-    }
+  const rise = {
+    hidden: { opacity: 0, y: 16 },
+    visible: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.9, delay: INTRO_DELAY + 0.7 + i * 0.08, ease: EASE } }),
   };
 
   return (
-    <section id="home" ref={containerRef} className="relative min-h-[90vh] md:min-h-screen w-full flex items-center justify-center px-6 md:px-12 lg:px-16 overflow-hidden bg-atmospheric text-[#09090B] pt-28 md:pt-20 pb-16 md:pb-0" style={{ '--light-x': '50%', '--light-y': '30%' } as React.CSSProperties}>
-      
-      {/* CONTENT LAYER */}
-      <motion.div 
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 w-full max-w-[1600px] h-full flex flex-col md:flex-row items-start md:items-center justify-between gap-8 md:gap-12 mt-8 md:mt-0"
+    <section id="home" ref={ref} className="relative h-[230svh] bg-paper">
+      <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden">
+      {/* Soft floor light under the ring */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[28%] mx-auto h-[45%] w-[70%] rounded-[50%] bg-white/70 blur-3xl" />
+
+      <motion.div
+        className="absolute inset-0"
+        style={{ opacity: canvasOpacity }}
+        initial={{ scale: 1.08, filter: "blur(12px)" }}
+        animate={{ scale: 1, filter: "blur(0px)" }}
+        transition={{ duration: 1.8, delay: INTRO_DELAY, ease: EASE }}
       >
-        
-        {/* LEFT COLUMN: Name, Category & Socials */}
-        <div className="w-full md:w-1/2 flex flex-col justify-start md:justify-center h-full pt-4 md:pt-0">
-          
-          <motion.div variants={itemVariants} className="mb-4 md:mb-6">
-            <span className="text-[9px] md:text-[10px] tracking-[0.3em] uppercase text-gray-500 font-mono block">
-              [ Independent Digital Engineer ]
-            </span>
-          </motion.div>
-
-          <motion.div style={{ y: nameY, opacity: nameOpacity }} className="mb-8 md:mb-12">
-            <h1 className="font-editorial text-[clamp(4.2rem,15vw,6.5rem)] leading-[0.88] md:text-8xl lg:text-[11rem] md:leading-[0.84] tracking-tight uppercase">
-              <RevealText lines={["KOSHAL", "JOSHI"]} onMount delay={INTRO_DELAY} />
-            </h1>
-          </motion.div>
-
-          <motion.div variants={itemVariants} className="mb-8 md:mb-8">
-            <p className="text-[9px] md:text-[10px] tracking-[0.25em] uppercase text-gray-500 font-medium max-w-xs md:max-w-sm leading-loose md:leading-relaxed">
-              AI SOLUTIONS<br className="md:hidden" />
-              <span className="hidden md:inline"> / </span>
-              WEB DEVELOPMENT<br className="md:hidden" />
-              <span className="hidden md:inline"> / </span>
-              DIGITAL PRODUCTS
-            </p>
-          </motion.div>
-
-          {/* Capsule Social Bar (Referencing Harsha) */}
-          <motion.div variants={itemVariants} className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-4 px-5 py-2.5 rounded-full bg-white/80 backdrop-blur-md border border-[#09090B]/10 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] hover-zoom-card">
-              <a 
-                href="https://www.linkedin.com/in/koushal-joshi-222692377" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                aria-label="LinkedIn"
-                className="text-xs uppercase font-mono tracking-widest text-gray-600 hover:text-black transition-colors hover-zoom-subtle"
-              >
-                In
-              </a>
-              <span className="w-[1px] h-3 bg-[#09090B]/15"></span>
-              <a 
-                href="https://www.instagram.com/koshal__joshi__06?stkn=MWFzazEwZnl6NDhtNA==" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                aria-label="Instagram"
-                className="text-xs uppercase font-mono tracking-widest text-gray-600 hover:text-black transition-colors hover-zoom-subtle"
-              >
-                Ig
-              </a>
-              <span className="w-[1px] h-3 bg-[#09090B]/15"></span>
-              <a 
-                href="https://wa.me/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                aria-label="WhatsApp"
-                className="text-xs uppercase font-mono tracking-widest text-gray-600 hover:text-black transition-colors hover-zoom-subtle"
-              >
-                Wa
-              </a>
-              <span className="w-[1px] h-3 bg-[#09090B]/15"></span>
-              <a 
-                href="mailto:koshalj08@gmail.com" 
-                aria-label="Email"
-                className="text-xs uppercase font-mono tracking-widest text-gray-600 hover:text-black transition-colors hover-zoom-subtle"
-              >
-                Mail
-              </a>
-            </div>
-          </motion.div>
-
-        </div>
-
-        {/* RIGHT COLUMN: Intro, Statement & CTA with Hover Zoom */}
-        <div className="w-full md:w-1/3 lg:w-1/4 flex flex-col justify-center md:items-start h-full pb-12 md:pb-0">
-          
-          <motion.div variants={itemVariants} className="flex flex-col gap-6">
-            <div className="flex items-center gap-4 mb-1 md:mb-2">
-               <span className="text-xs font-mono text-gray-400">01</span>
-               <div className="w-12 h-[1px] bg-[#09090B]/15"></div>
-            </div>
-
-            <h2 className="text-sm md:text-base tracking-[0.2em] font-sans font-medium uppercase leading-loose text-gray-800">
-              I BUILD<br />DIGITAL PRODUCTS<br />THAT SOLVE<br />REAL PROBLEMS.
-            </h2>
-            
-            <p className="text-xs md:text-sm text-gray-600 font-light leading-relaxed mt-1 max-w-[340px] md:max-w-full">
-              From intelligent AI applications to production-grade web systems, I turn ambitious concepts into reliable software.
-            </p>
-
-            <div className="mt-6">
-              <a 
-                href="#projects" 
-                className="group inline-flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] text-[#09090B] font-medium"
-              >
-                <span className="link-draw">View my work</span>
-                <span className="relative w-9 h-9 rounded-full border border-[#09090B]/20 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#09090B] group-hover:border-[#09090B] group-hover:text-white">
-                  {/* Arrow exits down, a twin enters from above: reads as "go down to the work" */}
-                  <svg aria-hidden className="w-3.5 h-3.5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
-                  <svg aria-hidden className="absolute w-3.5 h-3.5 -translate-y-7 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
-                </span>
-              </a>
-            </div>
-          </motion.div>
-
-        </div>
-
+        <Ring3D progress={scrollYProgress} still={!!reduceMotion} />
       </motion.div>
 
-      {/* SCROLL INDICATOR */}
-      <motion.div 
+      <motion.div
+        style={{ y: textY, opacity: textOpacity }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-5 pb-10 md:grid-cols-12 md:items-end md:gap-10 md:px-10 md:pb-14"
+      >
+        <h1 className="display text-[clamp(2.5rem,5.4vw,5.5rem)] text-ink md:col-span-8">
+          <SplitReveal text={hero.title} onMount delay={INTRO_DELAY + 0.15} />
+        </h1>
+        <div className="flex flex-col gap-6 md:col-span-4 md:pb-1.5">
+          <motion.p custom={0} variants={rise} initial="hidden" animate="visible" className="max-w-[34ch] text-[17px] leading-relaxed text-ink-2">
+            {hero.subtitle}
+          </motion.p>
+          <motion.div custom={1} variants={rise} initial="hidden" animate="visible" className="pointer-events-auto flex flex-wrap items-center gap-3">
+            <a href={hero.ctaLink} className="group inline-flex items-center gap-3 rounded-full bg-ink py-3.5 pl-6 pr-5 text-[15px] font-medium text-paper transition-colors duration-300 hover:bg-ink/85">
+              {hero.ctaText}
+              <svg aria-hidden className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+            </a>
+            <a href="#projects" className="rounded-full border border-ink/25 bg-paper/60 px-6 py-3.5 text-[15px] text-ink backdrop-blur-sm transition-colors duration-300 hover:border-ink">
+              See the work
+            </a>
+          </motion.div>
+        </div>
+      </motion.div>
+
+      <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: INTRO_DELAY + 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 pointer-events-none"
+        transition={{ duration: 1, delay: INTRO_DELAY + 1.4 }}
+        className="pointer-events-none absolute right-5 top-24 hidden text-sm text-ink-3 md:right-10 md:block"
       >
-        <span className="text-[9px] uppercase tracking-[0.3em] text-gray-400 font-medium">Scroll</span>
-        <div className="w-px h-10 bg-[#09090B]/10 overflow-hidden">
-          <div className="scroll-cue w-full h-full bg-[#09090B]/50" />
-        </div>
-      </motion.div>
+        Click a site to open it
+      </motion.p>
 
+      <motion.p
+        style={{ opacity: lineOpacity, y: lineY }}
+        className="display pointer-events-none absolute inset-x-5 top-1/2 mx-auto max-w-[18ch] -translate-y-1/2 text-center text-[clamp(2rem,4.4vw,4.25rem)] text-ink"
+      >
+        Every site here was designed and built by one person.
+      </motion.p>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,8 @@
 export const siteData = {
   hero: {
-    title: "I build fast, modern websites that help local businesses grow.",
-    subtitle: "Hi, I'm Koshal Joshi. A solo web developer based in Jaipur specializing in high-performing, beautiful web experiences that turn visitors into customers.",
-    ctaText: "Start Your Project",
+    title: "Fast, modern websites that help local businesses grow.",
+    subtitle: "I'm Koshal Joshi, a solo web developer in Jaipur. I also build AI tools and custom web apps.",
+    ctaText: "Start your project",
     ctaLink: "#contact"
   },
   services: [
@@ -33,6 +33,8 @@ export const siteData = {
       description: "Website for a 24/7 box cricket turf in Bikaner with pickleball, a pool and a café: night games, reviews, directions and slot booking on WhatsApp.",
       tech: "HTML / CSS / GSAP / SCROLLTRIGGER",
       image: "/projects/silly_point.png",
+      tint: "#edf0d6",
+      deep: "#1f4d33",
       link: "https://silly-point-turf.vercel.app"
     },
     {
@@ -42,6 +44,8 @@ export const siteData = {
       description: "Concept site for a hair, skin and bridal salon: services and prices, the studio, stylists, recent work and chair booking.",
       tech: "HTML / CSS / GSAP / LENIS",
       image: "/projects/noir_co.png",
+      tint: "#e9e2d8",
+      deep: "#4a3726",
       link: "https://noir-co-salon-demo.vercel.app"
     },
     {
@@ -51,6 +55,8 @@ export const siteData = {
       description: "Concept site for a dental clinic in Jaipur: treatments with starting prices, a first-visit guide, the doctor's profile and WhatsApp booking.",
       tech: "HTML / CSS / JAVASCRIPT",
       image: "/projects/dantika.png",
+      tint: "#e2e7e4",
+      deep: "#3c4f46",
       link: "https://dantika-dental-demo.vercel.app"
     },
     {
@@ -60,6 +66,8 @@ export const siteData = {
       description: "Concept site for calisthenics coaching in Vaishali Nagar: pull-ups to handstands one skill at a time, fees, timetable and a free demo class.",
       tech: "HTML / CSS / JAVASCRIPT",
       image: "/projects/caliclub.png",
+      tint: "#e6e2dc",
+      deep: "#a3201f",
       link: "https://caliclub-jaipur-concept.vercel.app"
     },
     {
@@ -69,6 +77,8 @@ export const siteData = {
       description: "A fictional Bolognese trattoria where the menu is a round table seen from above. Drag or flick the table to choose a plate.",
       tech: "NEXT.JS / REACT / TAILWIND CSS",
       image: "/projects/tavola.png",
+      tint: "#f0e1d7",
+      deep: "#6e3427",
       link: "https://tavola-demo-five.vercel.app"
     },
     {
@@ -78,6 +88,8 @@ export const siteData = {
       description: "Sample design for a kitchen and bar in Raja Park, Jaipur. Turn the table to browse the menu, then book a table on WhatsApp.",
       tech: "HTML / CSS / JAVASCRIPT",
       image: "/projects/piante.png",
+      tint: "#e4e5d4",
+      deep: "#3a4026",
       link: "https://piante-demo.vercel.app"
     }
   ],
