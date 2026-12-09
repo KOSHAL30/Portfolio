@@ -1,25 +1,38 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import RevealText from "@/components/ui/RevealText";
 import { siteData } from "@/data/siteData";
 
 const priceOf = (label: string) => label.replace(/^starting from\s*/i, "");
 const SHADES = ["#ffffff", "#ebebe6", "#dededa"];
 
+// Stacking only on wider screens; phones get a plain, evenly aligned list.
+const MQ = "(min-width: 768px)";
+const useDesktop = () =>
+  useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(MQ);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(MQ).matches,
+    () => true,
+  );
+
 // Cards pin one over another; each settles back and shrinks a touch as the next arrives.
-function StackCard({ index, total, progress }: { index: number; total: number; progress: MotionValue<number> }) {
+function StackCard({ index, total, progress, stack }: { index: number; total: number; progress: MotionValue<number>; stack: boolean }) {
   const service = siteData.services[index];
   const targetScale = 1 - (total - index - 1) * 0.05;
   const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
   const tilt = useTransform(progress, [index / total, 1], [0, index === total - 1 ? 0 : -2]);
 
   return (
-    <div className="sticky" style={{ top: `calc(6.5rem + ${index * 1.6}rem)` }}>
+    <div className={stack ? "sticky" : ""} style={stack ? { top: `calc(6.5rem + ${index * 1.6}rem)` } : undefined}>
       <motion.article
-        style={{ scale, rotateX: tilt, backgroundColor: SHADES[index % SHADES.length], transformOrigin: "top center" }}
-        className="mb-[16vh] grid grid-cols-1 gap-8 rounded-[28px] border border-ink/[0.07] p-7 shadow-[0_-20px_60px_-40px_rgba(17,17,17,0.35)] md:grid-cols-12 md:gap-10 md:p-14"
+        style={{ ...(stack ? { scale, rotateX: tilt } : {}), backgroundColor: SHADES[index % SHADES.length], transformOrigin: "top center" }}
+        className="mb-4 md:mb-[16vh] grid grid-cols-1 gap-8 rounded-[28px] border border-ink/[0.07] p-7 shadow-[0_-20px_60px_-40px_rgba(17,17,17,0.35)] md:grid-cols-12 md:gap-10 md:p-14"
       >
         <div className="md:col-span-6">
           <span className="font-mono text-sm tabular-nums text-ink-3">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
@@ -49,6 +62,7 @@ export default function Services() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const total = siteData.services.length;
+  const stack = useDesktop();
 
   return (
     <section id="services" className="bg-paper">
@@ -61,9 +75,9 @@ export default function Services() {
             Three ways to work together, from a single landing page to a full custom build.
           </p>
         </div>
-        <div ref={ref} className="relative pb-[6vh]" style={{ perspective: "1400px" }}>
+        <div ref={ref} className="relative pb-16 md:pb-[6vh]" style={{ perspective: "1400px" }}>
           {siteData.services.map((s, i) => (
-            <StackCard key={s.title} index={i} total={total} progress={scrollYProgress} />
+            <StackCard key={s.title} index={i} total={total} progress={scrollYProgress} stack={stack} />
           ))}
         </div>
       </div>

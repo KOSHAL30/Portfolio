@@ -135,8 +135,8 @@ export default function Contact() {
           </div>
         </div>
       </div>
-      <div ref={nameRef} aria-hidden className="overflow-hidden px-3 md:px-6">
-        <motion.p style={{ y: nameY }} className="display whitespace-nowrap text-center text-[15.4vw] leading-[0.78] tracking-[-0.05em] text-ink">
+      <div ref={nameRef} aria-hidden className="overflow-hidden px-3 pb-6 pt-2 md:px-6 md:pb-8">
+        <motion.p style={{ y: nameY, whiteSpace: "nowrap" }} className="display text-center text-[14.6vw] leading-[1] tracking-[-0.05em] text-ink">
           Koshal Joshi
         </motion.p>
       </div>
